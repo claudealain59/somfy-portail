@@ -1,0 +1,37 @@
+# ─── Fichiers de configuration (infos personnelles) ──────────
+config.h
+telecommande-murale/config.h
+telegram_bot.py
+
+# ─── Dossiers de build / artifacts ───────────────────────────
+**/build/
+**/.pio/
+**/.pioenvs/
+
+# ─── Environnement virtuel Python ────────────────────────────
+.venv/
+venv/
+
+# ─── Claude / Copilot ────────────────────────────────────────
+.claude/
+
+# ─── VS Code ─────────────────────────────────────────────────
+.vscode/
+*.code-workspace
+
+# ─── Système ─────────────────────────────────────────────────
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Archives ─────────────────────────────────────────────────
+*.zip
+*.rar
+*.7z
+
+# ─── Fichiers générés ────────────────────────────────────────
+*.o
+*.elf
+*.map

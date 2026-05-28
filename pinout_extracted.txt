@@ -1,0 +1,52 @@
+ATTENTION — Broches de la mémoire Flash (Sérigraphies S0, S1, S3, SC, SK) :
+Ces broches sont directement reliées à la puce de mémoire flash SPI logée sous le blindage métallique de
+l'ESP8266MOD. Toute connexion ou modification électrique sur ces lignes lors du boot provoquera un plantage
+immédiat ou empêchera l'exécution du micrologiciel.
+3. Exemple d'initialisation dans l'IDE Arduino
+Pour exploiter l'affichage à l'aide de la bibliothèque de référence Adafruit_SSD1306, utilisez la structure d'initialisation
+suivante en forçant les broches I2C sur l'objet Wire  :
+Sérigraphie
+Gauche
+Sérigraphie
+Droite
+Correspondance GPIO /
+Fonction
+Remarques et Spécificités
+TX : Transmission Série (Log de boot, HIGH
+au démarrage).
+G
+G
+Masse / Masse (GND)
+Masses de référence communes.
+VIN
+3V
+Entrée Alim / Sortie 3.3V
+VIN accepte une tension régulée externe de
+5V (ou via USB).
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+// Définition des broches de l'OLED pour la révision VR: 2.1
+#define OLED_SDA 4   // Broche D2 de la carte
+#define OLED_SCL 5   // Broche D1 de la carte
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+void setup() {
+// Initialisation personnalisée du bus I2C (SDA, SCL)
+  Wire.begin(OLED_SDA, OLED_SCL);
+// L'adresse par défaut courante pour cet écran est 0x3C
+if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+for(;;); // Boucle infinie en cas d'échec de détection
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println(F("Ideaspark VR:2.1"));
+  display.display();
+}
+void loop() {
+// Votre code ici
+}
+Page 2 / 2
