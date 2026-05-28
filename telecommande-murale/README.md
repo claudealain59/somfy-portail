@@ -104,7 +104,7 @@ display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
 
 ```
 Boutons (D7/D2/D1) ─┐
-                     ├──→ ESP8266 ──HTTP──→ ESP32 (192.168.1.15:8081)
+                     ├──→ ESP8266 ──HTTP──→ ESP32 (<ESP32_IP>:8081)
 OLED I2C (D6/D5)   ─┘                              │
                                               RF 433 MHz
                                                    │

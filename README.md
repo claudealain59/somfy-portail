@@ -1,130 +1,85 @@
-# Contrôle de Portail Somfy Exavia 500 via ESP8266 + CC1101
+# 🏠 Contrôle Portail Somfy Exavia 500
 
-## 📋 Description
+Pilotez votre **portail Somfy Exavia 500** (433,42 MHz) avec un ESP32 + module CC1101, avec télécommande murale ESP8266 optionnelle.
 
-Ce projet permet de piloter un **portail Somfy Exavia 500** (433,42 MHz) à l'aide d'un **ESP8266MOD** (ou ESP32) et d'un module **CC1101**.
-Le portail peut être commandé via :
-- Une **interface web** hébergée sur l'ESP
-- Un **bot Telegram** (optionnel)
+> 📖 **Documentation complète → [`DOCUMENTATION.md`](DOCUMENTATION.md)**  
+> 🖥️ **Télécommande murale → [`telecommande-murale/README.md`](telecommande-murale/README.md)**
 
----
+## 🎯 Fonctionnalités
 
-## 🔌 Branchement CC1101 → ESP8266MOD
+- **Commande RF directe** via CC1101 (pas besoin de télécommande d'origine)
+- **Interface web** intégrée sur l'ESP32
+- **Bot Telegram** optionnel intégré directement sur l'ESP32 (pas de Raspberry Pi nécessaire)
+- **Télécommande murale** ESP8266 avec écran OLED et 3 boutons
+- **Code tournant** (rolling code) stocké en mémoire persistante
 
-### Brochage CC1101
+## 📦 Contenu du projet
 
-```
-CC1101         ESP8266MOD (GPIO)
-──────         ────────────────
-  VCC    ────   3.3V
-  GND    ────   GND
-  CSN    ────   GPIO5  (D1)
-  SCK    ────   GPIO14 (D5)
-  MOSI   ────   GPIO13 (D7)
-  MISO   ────   GPIO12 (D6)
-  GDO0   ────   GPIO4  (D2)  ← optionnel (utilisé si RX nécessaire)
-  GDO2   ────   (non connecté)
-```
+| Fichier | Description |
+|---------|-------------|
+| `somfy-portail.ino` | **Firmware principal ESP32** — Web + CC1101 + Telegram |
+| `SomfyRTS.cpp` / `.h` | Bibliothèque protocole Somfy RTS (génération de trames) |
+| `config.example.h` | Modèle de configuration (à copier vers `config.h`) |
+| `telecommande-murale/` | **Projet télécommande** ESP8266 + OLED + 3 boutons |
+| `telegram_bot.example.py` | Bot Telegram Python (pour installation sur serveur) |
+| `DOCUMENTATION.md` | Documentation complète |
 
-### Schéma de câblage
+## 🚀 Démarrage rapide
 
-```
-┌──────────────────┐       ┌──────────────────┐
-│                  │       │                  │
-│    ESP8266MOD    │       │     CC1101       │
-│                  │       │                  │
-│  3.3V ───────────┼───────┼── VCC            │
-│  GND  ───────────┼───────┼── GND            │
-│                  │       │                  │
-│  D1 (GPIO5) ─────┼───────┼── CSN  (SS)     │
-│  D5 (GPIO14) ────┼───────┼── SCK  (CLK)    │
-│  D7 (GPIO13) ────┼───────┼── MOSI (SI)     │
-│  D6 (GPIO12) ────┼───────┼── MISO (SO)     │
-│  D2 (GPIO4) ─────┼───────┼── GDO0          │
-│                  │       │                  │
-└──────────────────┘       └──────────────────┘
-```
+### 1. Câbler le CC1101 à l'ESP32
 
-### ⚠️ Notes importantes
+| CC1101 | ESP32 DevKitC v4 |
+|--------|:----------------:|
+| VCC | 3.3V |
+| GND | GND |
+| SCK (pin 5) | GPIO18 |
+| MISO (pin 7) | GPIO19 |
+| MOSI (pin 6) | GPIO23 |
+| CSN (pin 4) | GPIO5 |
+| GDO0 (pin 3) | GPIO13 (optionnel) |
 
-1. **Le CC1101 fonctionne en 3.3V** — ne PAS brancher sur du 5V.
-2. **Alimentation** : Assurez-vous que votre alimentation peut fournir au moins **500mA** (ESP8266 + CC1101).
-3. **Condensateur** : Il est conseillé de mettre un condensateur de **100µF** entre VCC et GND près du CC1101 pour stabiliser l'alimentation.
-4. **Antenne** : Soudez une antenne quart d'onde de **~17,3 cm** (pour 433 MHz) sur le pad ANT du CC1101.
+### 2. Configurer
 
----
-
-### Brochage alternatif pour ESP32
-
-Si vous préférez utiliser un ESP32 :
-
-```
-CC1101         ESP32 (GPIO)
-──────         ────────────
-  VCC    ────   3.3V
-  GND    ────   GND
-  CSN    ────   GPIO5
-  SCK    ────   GPIO18
-  MOSI   ────   GPIO23
-  MISO   ────   GPIO19
-  GDO0   ────   GPIO4
+```bash
+cp config.example.h config.h
+# Puis éditer config.h : WiFi SSID, mot de passe, token Telegram (optionnel)
 ```
 
----
+### 3. Compiler & flasher
 
-## 🛠️ Installation du logiciel
+| Option | Description | Détails |
+|--------|-------------|---------|
+| **A — Firmware personnalisé** | Web + Telegram intégré, sans Raspberry Pi | Voir [§3A](DOCUMENTATION.md#3a-firmware-personnalisé-recommandé) |
+| **B — ESPSomfy-RTS** | Utilise le firmware open-source ESPSomfy-RTS | Voir [§3B](DOCUMENTATION.md#3b-firmware-espsomfy-rts-alternatif) |
 
-### Bibliothèques Arduino nécessaires
+### 4. Contrôler le portail
 
-Installer via le **Gestionnaire de bibliothèques** Arduino :
+- 🌐 **Interface web** : `http://<IP_ESP32>`
+- 🤖 **Telegram** : envoyer `/portail` au bot
+- 🖥️ **Télécommande murale** : appuyer sur Ouvrir / Stop / Fermer
 
-| Bibliothèque | Auteur | Lien |
-|-------------|--------|------|
-| `ELECHOUSE_CC1101_SRC_DRV` | Elechouse | Gestionnaire de bibliothèques |
-| `ESP8266WebServer` | ESP8266 Community | Intégré au core ESP8266 |
-| `ESP8266WiFi` | ESP8266 Community | Intégré au core ESP8266 |
-| `UniversalTelegramBot` | Brian Lough | Gestionnaire de bibliothèques |
-| `ArduinoJson` | Benoit Blanchon | Gestionnaire de bibliothèques |
+## 🔧 Problème d'appairage ?
 
-### Configuration du core ESP8266
+L'appairage avec l'Exavia 500 est la partie la plus délicate du projet.
+👉 **[Guide d'appairage détaillé →](DOCUMENTATION.md#5-appairage-avec-le-portail-somfy-exavia-500)**
 
-1. Ouvrir Arduino IDE → Fichier → Préférences
-2. Dans « URL supplémentaires de gestionnaire de cartes », ajouter :
-   ```
-   http://arduino.esp8266.com/stable/package_esp8266com_index.json
-   ```
-3. Outils → Type de carte → Gestionnaire de carte → Installer « esp8266 by ESP8266 Community »
-4. Sélectionner la carte : **NodeMCU 1.0 (ESP-12E Module)** ou **Generic ESP8266 Module**
+## ⚙️ Options
 
----
+- **Télécommande murale** ESP8266 avec OLED — projet séparé dans `telecommande-murale/`
+- **Bot Telegram sur Raspberry Pi** — script Python fourni (`telegram_bot.example.py`)
+- **Modèle 3D du boîtier** — fichier OpenSCAD dans `telecommande-murale/boitier.scad`
 
-## 🔑 Protocole Somfy RTS
+## 📚 Documentation
 
-### Principe
+| Sujet | Lien |
+|-------|------|
+| Documentation complète | [`DOCUMENTATION.md`](DOCUMENTATION.md) |
+| Câblage CC1101 → ESP32 | [§2](DOCUMENTATION.md#2-c%C3%A2blage-cc1101--esp32) |
+| Installation firmware | [§3](DOCUMENTATION.md#3-installation-du-firmware) |
+| Appairage Exavia 500 | [§5](DOCUMENTATION.md#5-appairage-avec-le-portail-somfy-exavia-500) |
+| Bot Telegram | [§6](DOCUMENTATION.md#6-bot-telegram) |
+| Télécommande murale | [`telecommande-murale/README.md`](telecommande-murale/README.md) |
 
-Le portail Somfy Exavia 500 utilise le protocole **Somfy RTS (Radio Technology Somfy)** en **433,42 MHz** en modulation **OOK (On-Off Keying)**.
-
-Le système utilise un **code tournant (rolling code)** qui change à chaque transmission pour des raisons de sécurité.
-
-### Trame RTS (56 bits = 7 octets)
-
-| Octet | Nom | Description |
-|-------|-----|-------------|
-| 0 | `enc_key` | Clé de chiffrement dérivée du code tournant |
-| 1 | `ctrl` | Commande (0x1=My, 0x2=Up, 0x4=Down, 0x8=Prog) |
-| 2 | `roll_hi` | Code tournant (poids fort) |
-| 3 | `roll_lo` | Code tournant (poids faible) |
-| 4 | `addr_hi` | Adresse télécommande (poids fort) |
-| 5 | `addr_lo` | Adresse télécommande (poids faible) |
-| 6 | `checksum` | XOR des octets 0 à 5 |
-
-### Commandes disponibles
-
-| Commande | Code | Action |
-|----------|------|--------|
-| `My` | 0x1 | Stop / Position intermédiaire |
-| `Up` | 0x2 | Monter / Ouvrir |
-| `Down` | 0x4 | Descendre / Fermer |
 | `Prog` | 0x8 | Appairage (programmation) |
 
 ### Séquence d'envoi
